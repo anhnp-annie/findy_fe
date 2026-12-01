@@ -1,0 +1,24 @@
+{
+  "nav": { "home": "Trang chủ", "products": "Sản phẩm", "login": "Đăng nhập" },
+  "home": {
+    "title": "Next.js Boilerplate",
+    "description": "App Router, Cache Components, TanStack Query, Zustand, i18next.",
+    "cta": "Xem sản phẩm mẫu"
+  },
+  "error": { "title": "Đã có lỗi xảy ra", "retry": "Thử lại" },
+  "notFound": { "title": "Không tìm thấy trang", "back": "Về trang chủ" },
+  "loading": "Đang tải…",
+  "auth": {
+    "title": "Đăng nhập",
+    "email": "Email",
+    "password": "Mật khẩu",
+    "submit": "Đăng nhập",
+    "demoNotice": "Form demo: chưa kết nối hệ thống xác thực."
+  },
+  "validation": {
+    "required": "Trường này là bắt buộc",
+    "email": "Email không hợp lệ",
+    "min": "Tối thiểu {{count}} ký tự",
+    "positive": "Giá trị phải lớn hơn 0"
+  }
+}

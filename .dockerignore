@@ -1,0 +1,13 @@
+.git
+.next
+node_modules
+coverage
+.claude
+.env*
+!.env.example
+Dockerfile
+.dockerignore
+e2e
+playwright.config.ts
+test-results
+playwright-report
