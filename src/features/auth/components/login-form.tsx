@@ -1,28 +1,26 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import {
-  Button,
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-  Input,
-} from '@/components/ui';
+import { Button, Field, FieldError, FieldGroup, FieldLabel, Input } from '@/components/ui';
 
+import { login } from '../actions';
 import { loginSchema, MIN_PASSWORD_LENGTH } from '../schemas';
 
 import type { TLoginInput } from '../schemas';
+import type { TAuthError } from '../types';
 
+/** Reads ?next= via useSearchParams: render inside <Suspense>. */
 export const LoginForm = () => {
-  const { t } = useTranslation('common');
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const { t, i18n } = useTranslation('common');
+  const searchParams = useSearchParams();
+  const [isPending, startTransition] = useTransition();
+  const [authError, setAuthError] = useState<TAuthError | null>(null);
   const {
     register,
     handleSubmit,
@@ -32,7 +30,14 @@ export const LoginForm = () => {
     defaultValues: { email: '', password: '' },
   });
 
-  const handleLogin = (): void => setIsSubmitted(true);
+  const handleLogin = (values: TLoginInput): void => {
+    setAuthError(null);
+    startTransition(async () => {
+      const result = await login(values, i18n.language, searchParams.get('next'));
+      if (result) setAuthError(result.error);
+    });
+  };
+
   const getErrorText = (message?: string): string =>
     message ? t(message, { count: MIN_PASSWORD_LENGTH }) : '';
 
@@ -63,10 +68,10 @@ export const LoginForm = () => {
             <FieldError>{getErrorText(errors.password.message)}</FieldError>
           ) : null}
         </Field>
-        <Button type="submit">{t('auth.submit')}</Button>
-        {isSubmitted ? (
-          <FieldDescription role="status">{t('auth.demoNotice')}</FieldDescription>
-        ) : null}
+        {authError ? <FieldError>{t(authError)}</FieldError> : null}
+        <Button disabled={isPending} type="submit">
+          {isPending ? t('auth.submitting') : t('auth.submit')}
+        </Button>
       </FieldGroup>
     </form>
   );

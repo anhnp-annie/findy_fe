@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { loginAsDemo } from './helpers';
+
 test.describe('products', () => {
   test('searches and paginates through the URL', async ({ page }) => {
     await page.goto('/en/products');
@@ -32,6 +34,7 @@ test.describe('products', () => {
 
   test('creates a product and opens its detail page', async ({ page }) => {
     const name = `E2E product ${Date.now()}`;
+    await loginAsDemo(page);
     await page.goto('/en/products/new');
 
     await page.getByRole('button', { name: 'Save' }).click();

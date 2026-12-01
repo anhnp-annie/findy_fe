@@ -59,6 +59,22 @@ src/
 - zod error messages are i18n keys (`validation.*` in `common`), translated at render time
 - A new key must be added to **every** locale file
 
+## Auth
+
+Never tied to folders/route groups. Three layers:
+
+- `proxy.ts` — optimistic only: decrypt the cookie (`session-token.ts`), redirect guests on `PROTECTED_PATHS` to `/<locale>/login?next=…`. No DB calls
+- DAL `features/auth/server/dal.ts` — `getSessionUser()` (null when signed out) / `requireUser()` (redirects). This is the real check
+- Guards close to the data: `<Suspense><AuthGuard>…</AuthGuard></Suspense>` for protected UI; every Route Handler and Server Action re-checks `getSessionUser()` (401 / error) — `/api` is not covered by proxy
+- Session reads are request-time: always inside `<Suspense>`, never awaited at a layout's top level
+- Session payload holds only `userId`; UI receives `ISessionUser` (DTO). Post-login redirects go through `getSafeRedirectPath()`
+- To protect a page: add the path to `PROTECTED_PATHS` (`features/auth/config.ts`) and wrap it in `AuthGuard`
+
+## Not found
+
+- Unmatched URL → `app/global-not-found.tsx` (dynamic `[locale]` root layout ⇒ `experimental.globalNotFound`); it renders its own `<html>`, bilingual
+- Missing resource → `notFound()` → `[locale]/not-found.tsx`. No catch-all route tricks
+
 ## UI
 
 - Build UI from `@/components/ui` (Button, Input, Field*, NativeSelect, Card, Badge, Skeleton…); do not hand-roll primitives

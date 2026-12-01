@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 
 import Link from 'next/link';
 
+import { UserMenu } from '@/features/auth/server';
 import { getTranslation } from '@/i18n/server';
 
 import { LocaleSwitcher } from './locale-switcher';
@@ -14,11 +15,16 @@ export const SiteHeader = async () => {
       <nav className="flex gap-4">
         <Link href={`/${locale}`}>{t('nav.home')}</Link>
         <Link href={`/${locale}/products`}>{t('nav.products')}</Link>
-        <Link href={`/${locale}/login`}>{t('nav.login')}</Link>
       </nav>
-      <Suspense fallback={null}>
-        <LocaleSwitcher />
-      </Suspense>
+      <div className="flex items-center gap-4">
+        {/* Session read is request-time: streamed in without blocking the static shell. */}
+        <Suspense fallback={null}>
+          <UserMenu />
+        </Suspense>
+        <Suspense fallback={null}>
+          <LocaleSwitcher />
+        </Suspense>
+      </div>
     </header>
   );
 };

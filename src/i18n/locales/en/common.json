@@ -1,19 +1,33 @@
 {
-  "nav": { "home": "Home", "products": "Products", "login": "Log in" },
+  "nav": {
+    "home": "Home",
+    "products": "Products",
+    "login": "Log in"
+  },
   "home": {
     "title": "Next.js Boilerplate",
     "description": "App Router, Cache Components, TanStack Query, Zustand, i18next.",
     "cta": "Browse sample products"
   },
-  "error": { "title": "Something went wrong", "retry": "Try again" },
-  "notFound": { "title": "Page not found", "back": "Back to home" },
+  "error": {
+    "title": "Something went wrong",
+    "retry": "Try again"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to home"
+  },
   "loading": "Loading…",
   "auth": {
     "title": "Log in",
     "email": "Email",
     "password": "Password",
     "submit": "Log in",
-    "demoNotice": "Demo form: no auth provider is connected yet."
+    "submitting": "Logging in…",
+    "logout": "Log out",
+    "signedInAs": "Hi, {{name}}",
+    "invalidCredentials": "Incorrect email or password",
+    "invalidInput": "Invalid login details"
   },
   "validation": {
     "required": "This field is required",

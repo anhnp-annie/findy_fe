@@ -11,7 +11,8 @@ RUN npm ci --ignore-scripts
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-ENV BUILD_STANDALONE=true
+# Env is validated at runtime (docker run -e ...), not baked into the image.
+ENV BUILD_STANDALONE=true SKIP_ENV_VALIDATION=true
 RUN npm run build
 
 FROM base AS runner

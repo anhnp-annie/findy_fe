@@ -7,12 +7,32 @@ import { resetProductStore } from '@/features/product/server';
 
 import { GET, POST } from './route';
 
+import type { ISessionUser } from '@/features/auth';
+
+const mockGetSessionUser = jest.fn<Promise<ISessionUser | null>, []>();
 jest.mock('@/lib/logger', () => ({ logger: { info: jest.fn() } }));
+jest.mock('@/features/auth/server', () => ({
+  getSessionUser: async () => mockGetSessionUser(),
+}));
 
 const BASE_URL = 'http://localhost/api/products';
 
 describe('/api/products', () => {
-  beforeEach(() => resetProductStore());
+  beforeEach(() => {
+    resetProductStore();
+    mockGetSessionUser.mockResolvedValue({ id: 'demo-user', name: 'Demo User' });
+  });
+
+  it('POST returns 401 without a session', async () => {
+    mockGetSessionUser.mockResolvedValue(null);
+    const response = await POST(
+      new NextRequest(BASE_URL, {
+        method: 'POST',
+        body: JSON.stringify({ name: 'Coffee', price: 5, status: 'active' }),
+      }),
+    );
+    expect(response.status).toBe(401);
+  });
 
   it('GET filters and paginates products', async () => {
     const response = await GET(new NextRequest(`${BASE_URL}?q=product 1&page=1`));

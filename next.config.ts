@@ -15,6 +15,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // [locale] is a dynamic root segment, so unmatched URLs need app/global-not-found.tsx.
+    globalNotFound: true,
+  },
   turbopack: {
     rules: {
       '*.css': {

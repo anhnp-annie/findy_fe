@@ -14,9 +14,9 @@ test.describe('navigation and i18n', () => {
     await expect(page.getByRole('heading', { name: 'Sản phẩm' })).toBeVisible();
   });
 
-  test('renders the localized not-found page for unknown URLs', async ({ page }) => {
+  test('renders global-not-found for URLs that match no route', async ({ page }) => {
     const response = await page.goto('/en/this-page-does-not-exist');
     expect(response?.status()).toBe(404);
-    await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Page not found/ })).toBeVisible();
   });
 });
