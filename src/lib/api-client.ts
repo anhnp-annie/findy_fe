@@ -1,36 +1,40 @@
 import { env } from '@/env';
+import { AUTH_ENDPOINTS } from '@/features/auth/config';
 
-export class ApiError extends Error {
-  public readonly status: number;
+import { readResponse, withJsonHeaders } from './http';
 
-  public readonly body: unknown;
+const AUTH_PATHS: readonly string[] = Object.values(AUTH_ENDPOINTS);
 
-  constructor(status: number, message: string, body: unknown = null) {
-    super(message);
-    this.name = 'ApiError';
-    this.status = status;
-    this.body = body;
-  }
-}
+const send = async (path: string, init?: RequestInit): Promise<Response> =>
+  fetch(`${env.NEXT_PUBLIC_API_URL}${path}`, {
+    ...init,
+    headers: withJsonHeaders(init),
+    credentials: 'include',
+  });
 
-const parseBody = async (response: Response): Promise<unknown> => {
-  const text = await response.text();
-  if (!text) return null;
-  try {
-    return JSON.parse(text) as unknown;
-  } catch {
-    return text;
-  }
+let refreshInFlight: Promise<boolean> | null = null;
+
+/** One refresh at a time: concurrent 401s wait for the same rotation. */
+const refreshSession = async (): Promise<boolean> => {
+  refreshInFlight ??= send(AUTH_ENDPOINTS.refresh, { method: 'POST', body: '{}' })
+    .then((response) => response.ok)
+    .catch(() => false)
+    .finally(() => {
+      refreshInFlight = null;
+    });
+  return refreshInFlight;
 };
 
+/**
+ * Browser → backend client. On 401 it refreshes the session once and retries,
+ * so an expired access token is invisible to callers.
+ */
 export const apiClient = async <TResponse>(
   path: string,
   init?: RequestInit,
 ): Promise<TResponse> => {
-  const headers = new Headers(init?.headers);
-  if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
-  const response = await fetch(`${env.NEXT_PUBLIC_API_URL}${path}`, { ...init, headers });
-  const body = await parseBody(response);
-  if (!response.ok) throw new ApiError(response.status, response.statusText, body);
-  return body as TResponse;
+  let response = await send(path, init);
+  const canRefresh = response.status === 401 && !AUTH_PATHS.includes(path);
+  if (canRefresh && (await refreshSession())) response = await send(path, init);
+  return readResponse<TResponse>(response);
 };

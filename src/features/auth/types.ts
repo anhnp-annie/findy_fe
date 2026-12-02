@@ -1,15 +1,13 @@
-export interface ISessionPayload {
-  userId: string;
-}
-
-/** What the UI may know about the signed-in user (DTO: no email, no secrets). */
-export interface ISessionUser {
+/** User as returned by the backend's GET /auth/me (and the login response). */
+export interface IAuthUser {
   id: string;
   name: string;
+  email: string;
+  roles: string[];
+}
+
+export interface ILoginResponse {
+  user: IAuthUser;
 }
 
 export type TAuthError = 'auth.invalidInput' | 'auth.invalidCredentials';
-
-export interface ILoginResult {
-  error: TAuthError;
-}

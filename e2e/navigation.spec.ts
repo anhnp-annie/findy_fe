@@ -8,10 +8,10 @@ test.describe('navigation and i18n', () => {
   });
 
   test('switches locale and keeps the current path', async ({ page }) => {
-    await page.goto('/en/products');
+    await page.goto('/en');
     await page.getByRole('link', { name: 'vi', exact: true }).click();
-    await expect(page).toHaveURL(/\/vi\/products$/);
-    await expect(page.getByRole('heading', { name: 'Sản phẩm' })).toBeVisible();
+    await expect(page).toHaveURL(/\/vi$/);
+    await expect(page.getByRole('link', { name: 'Trang chủ' })).toBeVisible();
   });
 
   test('renders global-not-found for URLs that match no route', async ({ page }) => {

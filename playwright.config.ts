@@ -1,7 +1,7 @@
 import { loadEnvConfig } from '@next/env';
 import { defineConfig, devices } from '@playwright/test';
 
-// Same .env files as Next.js, so specs can read AUTH_DEMO_* for the demo login.
+// Same .env files as Next.js, so specs can read E2E_USER_* (backend test account).
 loadEnvConfig(process.cwd());
 
 const PORT = 3100;

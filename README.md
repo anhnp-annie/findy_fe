@@ -7,21 +7,21 @@ Next.js 16 (App Router, Cache Components) · TypeScript strict · Tailwind CSS 4
 ```bash
 nvm use                # Node 24+
 npm install
-cp .env.example .env.local   # then set SESSION_SECRET (openssl rand -hex 32) and AUTH_DEMO_PASSWORD
+cp .env.example .env.local   # point NEXT_PUBLIC_API_URL / API_URL at your backend
 npm run dev            # http://localhost:3000 → redirects to /<locale>
 ```
 
 ## Scripts
 
-| Script                               | Purpose                                                                  |
-| ------------------------------------ | ------------------------------------------------------------------------ |
-| `dev` / `build` / `start`            | Next.js dev server, production build, production server                  |
-| `lint` / `lint:fix`                  | ESLint, zero warnings allowed                                            |
-| `prettier` / `prettier:fix`          | Check / write formatting                                                 |
-| `type-check`                         | Regenerate route types + `tsc --noEmit`                                  |
-| `test` / `test:ci` / `test:coverage` | Jest (watch / single run / coverage)                                     |
-| `test:e2e` / `test:e2e:ui`           | Playwright (starts the dev server; `CI=true` builds and runs production) |
-| `i18n:check`                         | Every locale has the same keys for every namespace                       |
+| Script                               | Purpose                                                                                                                                                |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `dev` / `build` / `start`            | Next.js dev server, production build, production server                                                                                                |
+| `lint` / `lint:fix`                  | ESLint, zero warnings allowed                                                                                                                          |
+| `prettier` / `prettier:fix`          | Check / write formatting                                                                                                                               |
+| `type-check`                         | Regenerate route types + `tsc --noEmit`                                                                                                                |
+| `test` / `test:ci` / `test:coverage` | Jest (watch / single run / coverage)                                                                                                                   |
+| `test:e2e` / `test:e2e:ui`           | Playwright (starts the dev server; `CI=true` builds and runs production). Backend-dependent specs run only with `E2E_USER_EMAIL` / `E2E_USER_PASSWORD` |
+| `i18n:check`                         | Every locale has the same keys for every namespace                                                                                                     |
 
 ## Structure
 
@@ -31,11 +31,11 @@ src/
     products/                   # list (server prefetch + client cache), [id] detail, new (form)
     login/                      # public login page (Server Action)
   app/global-not-found.tsx      # 404 for URLs that match no route
-  app/api/                      # Route Handlers: health, products (in-memory mock)
+  app/api/health/               # health check
   components/common/            # header, locale switcher
   components/ui/                # shadcn/ui primitives (npx shadcn@latest add <name>)
   features/product/             # types, schemas, api, queries, hooks, store, components, server/
-  features/auth/                # session (JWT cookie), DAL, AuthGuard, login/logout actions
+  features/auth/                # backend auth contract, token refresh, session user, AuthGuard, login/logout
   i18n/                         # config, provider, locales/<locale>/<ns>.json, server/
   lib/                          # api-client, query-client, logger/ (server only)
   providers/                    # QueryClient + i18n + nuqs providers
@@ -57,17 +57,25 @@ scripts/                        # check-i18n.mjs
 
 Full conventions: [.claude/rules/nextjs.md](.claude/rules/nextjs.md).
 
-## Auth
+## Auth (backend-issued JWT in httpOnly cookies)
 
-Auth does not depend on folder structure. Three layers, as recommended by Next.js:
+The backend owns login and tokens; the browser calls it **directly** with `credentials: 'include'`. This app never signs or verifies tokens itself.
 
-| Layer             | Where                                 | Role                                                                                                                                        |
-| ----------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Optimistic check  | `src/proxy.ts`                        | Decrypts the session cookie only (no DB): guests on `PROTECTED_PATHS` → `/<locale>/login?next=…`; signed-in users on `/login` → `/products` |
-| Data Access Layer | `features/auth/server/dal.ts`         | `getSessionUser()` / `requireUser()` — the real check, close to the data                                                                    |
-| Server guards     | pages, Route Handlers, Server Actions | `<AuthGuard>` around protected UI; `getSessionUser()` → 401 in Route Handlers                                                               |
+| Step              | What happens                                                                                                                                                                             |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Login             | Browser `POST {NEXT_PUBLIC_API_URL}/auth/login` → backend sets `access_token` + `refresh_token` as **httpOnly** cookies on a domain shared with this app                                 |
+| API calls         | Browser sends the cookies automatically. `apiClient` refreshes once on 401 (single-flight) and retries                                                                                   |
+| Page requests     | `proxy.ts` checks **cookie presence** only. No `access_token` but a `refresh_token` → server-side refresh, new cookies forwarded. Guests on `PROTECTED_PATHS` → `/<locale>/login?next=…` |
+| Server Components | `getSessionUser()` calls `GET /auth/me` forwarding the cookies — the authoritative check (fails closed if the backend is down); `<AuthGuard>` protects UI                                |
+| Logout            | `POST /auth/logout` → backend revokes the refresh token and clears the cookies                                                                                                           |
 
-Protect a page: add its path (without locale) to `PROTECTED_PATHS` in `features/auth/config.ts` and wrap its content in `<Suspense><AuthGuard>…</AuthGuard></Suspense>`. The demo account comes from `AUTH_DEMO_EMAIL` / `AUTH_DEMO_PASSWORD`; replace `user-repository.ts` with a real user store.
+Backend contract (`features/auth/config.ts`): `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /auth/me`. The backend must:
+
+- set the access cookie's `Max-Age` to the token lifetime (proxy treats a missing access cookie as expired);
+- allow CORS with credentials for this app's origin;
+- accept only JSON on cookie-authenticated mutations (CSRF guard) and verify the token on every call.
+
+Protect a page: add its path (without locale) to `PROTECTED_PATHS` and wrap its content in `<Suspense><AuthGuard>…</AuthGuard></Suspense>`.
 
 ## Not found
 
@@ -83,13 +91,13 @@ shadcn/ui (`base-nova` style, Base UI primitives) lives in `src/components/ui/`.
 1. Copy the shape of `src/features/product/`.
 2. Add routes under `src/app/[locale]/<feature>/`.
 3. Add a namespace to `LIST_NS_I18N` and a JSON file per locale in `src/i18n/locales/`, then run `npm run i18n:check`.
-4. Replace the in-memory repository in `features/<name>/server/` with your real data source, or point `NEXT_PUBLIC_API_URL` at an external backend.
+4. Client fetchers go in `api.ts` (`apiClient`, browser → backend); Server Component reads go in `server/` (`serverApiClient`, forwards cookies).
 
 ## Docker
 
 ```bash
 docker build -t nextjs-boilerplate .
-docker run -p 3000:3000 -e SESSION_SECRET=$(openssl rand -hex 32) nextjs-boilerplate
+docker run -p 3000:3000 -e API_URL=https://api.example.com -e NEXT_PUBLIC_API_URL=https://api.example.com nextjs-boilerplate
 ```
 
 The image uses `output: 'standalone'` (enabled by `BUILD_STANDALONE=true` in the Dockerfile) and exposes `/api/health` for health checks.

@@ -59,16 +59,18 @@ src/
 - zod error messages are i18n keys (`validation.*` in `common`), translated at render time
 - A new key must be added to **every** locale file
 
-## Auth
+## Auth (backend-issued JWT, httpOnly cookies)
 
-Never tied to folders/route groups. Three layers:
+The backend issues, owns and verifies tokens; the browser calls it directly. This app never signs or verifies JWTs. Never tied to folders/route groups.
 
-- `proxy.ts` — optimistic only: decrypt the cookie (`session-token.ts`), redirect guests on `PROTECTED_PATHS` to `/<locale>/login?next=…`. No DB calls
-- DAL `features/auth/server/dal.ts` — `getSessionUser()` (null when signed out) / `requireUser()` (redirects). This is the real check
-- Guards close to the data: `<Suspense><AuthGuard>…</AuthGuard></Suspense>` for protected UI; every Route Handler and Server Action re-checks `getSessionUser()` (401 / error) — `/api` is not covered by proxy
-- Session reads are request-time: always inside `<Suspense>`, never awaited at a layout's top level
-- Session payload holds only `userId`; UI receives `ISessionUser` (DTO). Post-login redirects go through `getSafeRedirectPath()`
-- To protect a page: add the path to `PROTECTED_PATHS` (`features/auth/config.ts`) and wrap it in `AuthGuard`
+- Contract and cookie names: `features/auth/config.ts` (`AUTH_ENDPOINTS`, `ACCESS_TOKEN_COOKIE`, `REFRESH_TOKEN_COOKIE`). Never read tokens in client JS — they are httpOnly
+- Browser → backend: `apiClient` (`@/lib`) — `credentials: 'include'`, one shared refresh on 401, then retry
+- Next server → backend: `serverApiClient` (`@/lib/server-api`) — forwards the visitor's cookies; request-time, inside `<Suspense>`
+- `proxy.ts` — optimistic, cookie presence only: no `access_token` but a `refresh_token` → `refreshTokens()` server-side and forward `Set-Cookie`; redirect guests on `PROTECTED_PATHS`. Relies on the backend setting the access cookie's Max-Age = token lifetime
+- `features/auth/server/session-user.ts` — `getSessionUser()` = backend `GET /auth/me` (authoritative, fails closed), `requireUser()` redirects. Protected UI: `<Suspense><AuthGuard>…</AuthGuard></Suspense>`
+- In a `try/catch` around request-time APIs (`cookies()`, `redirect()`), call `unstable_rethrow(error)` first so Next.js control-flow errors are not swallowed
+- After login/logout: `router.refresh()` + `queryClient.clear()` (see `features/auth/hooks.ts`)
+- Unit tests mock the backend with MSW at `API_URL` / `NEXT_PUBLIC_API_URL`; e2e specs that need a backend run only with `E2E_USER_EMAIL` / `E2E_USER_PASSWORD`
 
 ## Not found
 

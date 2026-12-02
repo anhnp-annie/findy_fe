@@ -6,7 +6,7 @@ import { getTranslation } from '@/i18n/server';
 
 import { LogoutButton } from '../components/logout-button';
 import { LOGIN_PATH } from '../config';
-import { getSessionUser } from './dal';
+import { getSessionUser } from './session-user';
 
 /** Reads the session: render inside <Suspense>. */
 export const UserMenu = async () => {

@@ -1,25 +1,17 @@
 'use client';
 
-import { useTransition } from 'react';
-
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui';
 
-import { logout } from '../actions';
+import { useLogoutMutation } from '../hooks';
 
 export const LogoutButton = () => {
   const { t, i18n } = useTranslation('common');
-  const [isPending, startTransition] = useTransition();
-
-  const handleLogout = (): void => {
-    startTransition(async () => {
-      await logout(i18n.language);
-    });
-  };
+  const { mutate, isPending } = useLogoutMutation(i18n.language);
 
   return (
-    <Button disabled={isPending} onClick={handleLogout} size="sm" variant="outline">
+    <Button disabled={isPending} onClick={() => mutate()} size="sm" variant="outline">
       {t('auth.logout')}
     </Button>
   );

@@ -13,7 +13,7 @@ import {
   ProductSearch,
   ViewModeToggle,
 } from '@/features/product';
-import { listProducts } from '@/features/product/server';
+import { fetchProducts } from '@/features/product/server';
 import { getTranslation } from '@/i18n/server';
 import { makeQueryClient } from '@/lib';
 
@@ -32,7 +32,7 @@ const ProductsData = async ({
   // Not awaited: the pending query is dehydrated and streamed to the client.
   // Errors are swallowed here; the client's useSuspenseQuery surfaces them via error.tsx.
   queryClient
-    .query({ ...productListOptions(filter), queryFn: async () => listProducts(filter) })
+    .query({ ...productListOptions(filter), queryFn: async () => fetchProducts(filter) })
     .catch(() => undefined);
 
   return (

@@ -14,7 +14,7 @@ describe('ProductList', () => {
 
   it('shows the empty state when no products match', async () => {
     server.use(
-      http.get('*/api/products', () =>
+      http.get('*/products', () =>
         HttpResponse.json({ items: [], page: 1, pageSize: 5, total: 0 }),
       ),
     );
@@ -25,7 +25,7 @@ describe('ProductList', () => {
   it('requests the page from the URL search params', async () => {
     let requestedPage: string | null = null;
     server.use(
-      http.get('*/api/products', ({ request }) => {
+      http.get('*/products', ({ request }) => {
         requestedPage = new URL(request.url).searchParams.get('page');
         return HttpResponse.json({ items: [], page: 2, pageSize: 5, total: 0 });
       }),

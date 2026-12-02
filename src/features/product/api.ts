@@ -8,11 +8,11 @@ export const getProducts = async ({
   q,
 }: IProductFilter): Promise<IPaginatedResponse<IProduct>> => {
   const query = new URLSearchParams({ page: String(page), q });
-  return apiClient(`/api/products?${query.toString()}`);
+  return apiClient(`/products?${query.toString()}`);
 };
 
 export const getProductById = async (id: string): Promise<IProduct> =>
-  apiClient(`/api/products/${encodeURIComponent(id)}`);
+  apiClient(`/products/${encodeURIComponent(id)}`);
 
 export const createProduct = async (input: TCreateProductInput): Promise<IProduct> =>
-  apiClient('/api/products', { method: 'POST', body: JSON.stringify(input) });
+  apiClient('/products', { method: 'POST', body: JSON.stringify(input) });

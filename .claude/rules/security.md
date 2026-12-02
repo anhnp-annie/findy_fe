@@ -16,6 +16,8 @@
 - Never pass raw query params or request body directly to database queries
 - Only `NEXT_PUBLIC_*` env vars reach the browser — declare every env var in `src/env.ts`
 - Server-only modules (DB, secrets, logger) start with `import 'server-only'`
+- Auth tokens live only in httpOnly cookies set by the backend — never in localStorage, JS-readable cookies, URLs or logs
+- Cookie-authenticated mutations must be JSON requests (CSRF guard); post-login redirects go through `getSafeRedirectPath()`
 
 ## Logging
 - Never log sensitive data (key, token, env data, real custom info PII)

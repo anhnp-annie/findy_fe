@@ -1,14 +1,11 @@
-import { randomBytes } from 'node:crypto';
-
 import nextJest from 'next/jest.js';
 
 import type { Config } from 'jest';
 
-// Test-only env, generated per run (never real secrets). Set before next/jest loads
+// Test-only env (a fake backend host served by MSW). Set before next/jest loads
 // next.config.ts (which validates env); Jest workers inherit it.
-process.env.SESSION_SECRET ??= randomBytes(32).toString('hex');
-process.env.AUTH_DEMO_EMAIL ??= 'demo@example.com';
-process.env.AUTH_DEMO_PASSWORD ??= randomBytes(8).toString('hex');
+process.env.API_URL ??= 'http://backend.test';
+process.env.NEXT_PUBLIC_API_URL ??= 'http://backend.test';
 
 const createJestConfig = nextJest({ dir: './' });
 
@@ -32,7 +29,6 @@ const config: Config = {
 const ESM_PACKAGES = [
   '@t3-oss',
   'nuqs',
-  'jose',
   'rettime',
   'until-async',
   '@open-draft',

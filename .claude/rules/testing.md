@@ -33,7 +33,7 @@ npm run test:e2e:ui               # interactive UI mode
 
 - Specs live in `e2e/*.spec.ts`; every user-facing flow of a story gets an e2e spec
 - Use role/label locators; assert URL state (`toHaveURL`) for filters/pagination
-- The mock data store is shared across specs: create data with unique names (e.g. `Date.now()`), never assume an exact list after mutations
+- Specs that need the backend use `test.skip(!hasBackend, NEEDS_BACKEND)` (`e2e/helpers.ts`) and run only with `E2E_USER_EMAIL` / `E2E_USER_PASSWORD`; create data with unique names (e.g. `Date.now()`), never assume an exact list after mutations
 - `.claude/bin/pw` (playwright-cli) is for interactive exploration; `npm run test:e2e` is the regression suite
 
 ## Tooling

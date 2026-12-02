@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { requireUser } from './dal';
+import { requireUser } from './session-user';
 
 import type { ReactNode } from 'react';
 

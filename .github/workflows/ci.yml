@@ -6,7 +6,10 @@ on:
     branches: [main, develop]
 
 env:
-  AUTH_DEMO_EMAIL: demo@example.com
+  # No backend in CI yet: backend-dependent e2e specs are skipped (see e2e/helpers.ts).
+  # Add API_URL / NEXT_PUBLIC_API_URL of a test backend plus E2E_USER_EMAIL / E2E_USER_PASSWORD secrets to enable them.
+  API_URL: http://localhost:4000
+  NEXT_PUBLIC_API_URL: http://localhost:4000
 
 jobs:
   quality:
@@ -17,10 +20,6 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - name: Generate per-run test secrets
-        run: |
-          echo "SESSION_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
-          echo "AUTH_DEMO_PASSWORD=$(openssl rand -hex 8)" >> "$GITHUB_ENV"
       - run: npm ci
       - run: npm run lint
       - run: npm run prettier
@@ -38,10 +37,6 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - name: Generate per-run test secrets
-        run: |
-          echo "SESSION_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
-          echo "AUTH_DEMO_PASSWORD=$(openssl rand -hex 8)" >> "$GITHUB_ENV"
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

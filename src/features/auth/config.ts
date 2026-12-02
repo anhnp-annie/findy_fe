@@ -1,6 +1,16 @@
-/** Route-level auth config. Paths are WITHOUT the locale prefix. Shared by proxy, server guards and UI. */
-export const SESSION_COOKIE = 'session';
-export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
+/**
+ * Auth contract with the backend (cookie-based JWT). Paths are WITHOUT the locale prefix.
+ * The backend sets both cookies (httpOnly) on a domain shared with this app.
+ */
+export const ACCESS_TOKEN_COOKIE = 'access_token';
+export const REFRESH_TOKEN_COOKIE = 'refresh_token';
+
+export const AUTH_ENDPOINTS = {
+  login: '/auth/login',
+  refresh: '/auth/refresh',
+  logout: '/auth/logout',
+  me: '/auth/me',
+} as const;
 
 export const LOGIN_PATH = '/login';
 export const AFTER_LOGIN_PATH = '/products';
