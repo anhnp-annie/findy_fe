@@ -7,8 +7,8 @@ import { Button } from '@/components/ui';
 import { useLogoutMutation } from '../hooks';
 
 export const LogoutButton = () => {
-  const { t, i18n } = useTranslation('common');
-  const { mutate, isPending } = useLogoutMutation(i18n.language);
+  const { t } = useTranslation('common');
+  const { mutate, isPending } = useLogoutMutation();
 
   return (
     <Button disabled={isPending} onClick={() => mutate()} size="sm" variant="outline">

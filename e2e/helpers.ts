@@ -24,7 +24,7 @@ export const submitLogin = async (page: Page, email: string, password: string): 
 
 export const loginAsTestUser = async (page: Page): Promise<void> => {
   const { email, password } = getTestCredentials();
-  await page.goto('/en/login');
+  await page.goto('/login');
   await submitLogin(page, email, password);
   await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible();
 };

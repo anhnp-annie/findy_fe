@@ -5,7 +5,7 @@
     "login": "Log in"
   },
   "home": {
-    "title": "Next.js Boilerplate",
+    "title": "Findy",
     "description": "App Router, Cache Components, TanStack Query, Zustand, i18next.",
     "cta": "Browse sample products"
   },

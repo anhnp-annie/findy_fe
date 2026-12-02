@@ -5,7 +5,7 @@
     "login": "Đăng nhập"
   },
   "home": {
-    "title": "Next.js Boilerplate",
+    "title": "Findy",
     "description": "App Router, Cache Components, TanStack Query, Zustand, i18next.",
     "cta": "Xem sản phẩm mẫu"
   },

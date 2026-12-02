@@ -12,7 +12,7 @@ paths:
 
 ```
 src/
-  app/[locale]/        # every page lives under the locale root layout
+  app/                 # routes — no locale segment; root layout is static, AppShell reads the locale
   app/api/             # Route Handlers
   components/common/   # cross-feature UI (header, locale switcher)
   components/ui/       # shadcn/ui primitives — generated, add via `npx shadcn@latest add <name>`
@@ -27,7 +27,7 @@ src/
 
 ## Cache Components rules (`cacheComponents: true`)
 
-- Read runtime data (`searchParams`, `params` without `generateStaticParams`, `cookies()`, `headers()`) **inside `<Suspense>`**: pass the promise down and `await` it in a child component
+- Read runtime data (`searchParams`, `params` without `generateStaticParams`, `cookies()`, `headers()`, `getLocale()`) **inside `<Suspense>`**: pass the promise down and `await` it in a child component
 - `Date.now()`, `Math.random()`, `crypto.randomUUID()`, TanStack `dehydrate()` during render → call `await connection()` first, or move to a Client Component
 - Route segment configs `dynamic`, `revalidate`, `fetchCache`, `dynamicParams`, `runtime` are not allowed — use `'use cache'` + `cacheLife` / `cacheTag`, or `connection()`
 - `generateStaticParams` must return at least one param
@@ -53,11 +53,12 @@ src/
 
 ## i18n
 
-- Locales and namespaces: `src/i18n/config.ts` (`LOCALES`, `LIST_NS_I18N`). JSON per namespace in `src/i18n/locales/<locale>/<ns>.json`
-- Server Components: `const { t, locale } = await getTranslation('<ns>')` from `@/i18n/server` (reads the `[locale]` root param)
-- Client Components: `useTranslation(['<ns>'])` from `react-i18next`
+- No locale in URLs or links (`/products`, never `/vi/products`)
+- Locales and namespaces: `src/i18n/config.ts` (`LOCALES`, `LIST_NS_I18N`, `LOCALE_COOKIE`). JSON per namespace in `src/i18n/locales/<locale>/<ns>.json`; add a locale's loader to `load-locale-resources.ts`
+- Server: `getLocale()` = `NEXT_LOCALE` cookie → `Accept-Language` → default; `const { t } = await getTranslation('<ns>')` from `@/i18n/server` (request-time, inside `<Suspense>`)
+- Client: `useTranslation(['<ns>'])`; switch with `useLocale().changeLocale(next)` — never set the cookie or call `router.refresh()` yourself, `LocaleSync` does it on `languageChanged`
 - zod error messages are i18n keys (`validation.*` in `common`), translated at render time
-- A new key must be added to **every** locale file
+- A new key must be added to **every** locale file (`npm run i18n:check`)
 
 ## Auth (backend-issued JWT, httpOnly cookies)
 
@@ -66,7 +67,7 @@ The backend issues, owns and verifies tokens; the browser calls it directly. Thi
 - Contract and cookie names: `features/auth/config.ts` (`AUTH_ENDPOINTS`, `ACCESS_TOKEN_COOKIE`, `REFRESH_TOKEN_COOKIE`). Never read tokens in client JS — they are httpOnly
 - Browser → backend: `apiClient` (`@/lib`) — `credentials: 'include'`, one shared refresh on 401, then retry
 - Next server → backend: `serverApiClient` (`@/lib/server-api`) — forwards the visitor's cookies; request-time, inside `<Suspense>`
-- `proxy.ts` — optimistic, cookie presence only: no `access_token` but a `refresh_token` → `refreshTokens()` server-side and forward `Set-Cookie`; redirect guests on `PROTECTED_PATHS`. Relies on the backend setting the access cookie's Max-Age = token lifetime
+- `proxy.ts` — optimistic, cookie presence only: no `access_token` but a `refresh_token` → `refreshTokens()` server-side and forward `Set-Cookie`; redirect guests on `PROTECTED_PATHS` to `/login?next=…`. Relies on the backend setting the access cookie's Max-Age = token lifetime
 - `features/auth/server/session-user.ts` — `getSessionUser()` = backend `GET /auth/me` (authoritative, fails closed), `requireUser()` redirects. Protected UI: `<Suspense><AuthGuard>…</AuthGuard></Suspense>`
 - In a `try/catch` around request-time APIs (`cookies()`, `redirect()`), call `unstable_rethrow(error)` first so Next.js control-flow errors are not swallowed
 - After login/logout: `router.refresh()` + `queryClient.clear()` (see `features/auth/hooks.ts`)
@@ -74,8 +75,7 @@ The backend issues, owns and verifies tokens; the browser calls it directly. Thi
 
 ## Not found
 
-- Unmatched URL → `app/global-not-found.tsx` (dynamic `[locale]` root layout ⇒ `experimental.globalNotFound`); it renders its own `<html>`, bilingual
-- Missing resource → `notFound()` → `[locale]/not-found.tsx`. No catch-all route tricks
+- Unmatched URL → `app/not-found.tsx`; missing resource → `notFound()` → nearest `not-found.tsx`. No catch-all route tricks
 
 ## UI
 

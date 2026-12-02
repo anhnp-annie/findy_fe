@@ -26,7 +26,7 @@ import type { IProduct } from '../types';
 const MIN_NAME_LENGTH = 2;
 
 export const CreateProductForm = () => {
-  const { t, i18n } = useTranslation(['product', 'common']);
+  const { t } = useTranslation(['product', 'common']);
   const router = useRouter();
   const { mutate, isPending, isError } = useCreateProductMutation();
   const {
@@ -40,7 +40,7 @@ export const CreateProductForm = () => {
 
   const handleCreateProduct = (values: TCreateProductInput): void => {
     mutate(values, {
-      onSuccess: (product: IProduct) => router.push(`/${i18n.language}/products/${product.id}`),
+      onSuccess: (product: IProduct) => router.push(`/products/${product.id}`),
     });
   };
 

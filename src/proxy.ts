@@ -9,28 +9,8 @@ import {
 } from '@/features/auth/config';
 // Direct file import: the auth/server barrel also pulls in Server Component code.
 import { refreshTokens } from '@/features/auth/server/token-refresh';
-import { DEFAULT_LOCALE, isLocale } from '@/i18n/config';
 
 import type { NextRequest } from 'next/server';
-
-import type { TLocale } from '@/i18n/config';
-
-const getPreferredLocale = (request: NextRequest): TLocale => {
-  const header = request.headers.get('accept-language') ?? '';
-  const preferred = header
-    .split(',')
-    .map((part) => part.split(';')[0]?.trim().slice(0, 2).toLowerCase() ?? '')
-    .find(isLocale);
-  return preferred ?? DEFAULT_LOCALE;
-};
-
-/** Splits "/vi/products/new" into { locale: "vi", path: "/products/new" }. */
-const splitLocale = (pathname: string): { locale: TLocale | null; path: string } => {
-  const [, firstSegment = '', ...rest] = pathname.split('/');
-  return isLocale(firstSegment)
-    ? { locale: firstSegment, path: `/${rest.join('/')}` }
-    : { locale: null, path: pathname };
-};
 
 const redirectTo = (request: NextRequest, pathname: string, next?: string): NextResponse => {
   const url = request.nextUrl.clone();
@@ -69,25 +49,19 @@ const resolveSession = async (
 };
 
 /**
- * 1. Locale: /products → /<locale>/products.
- * 2. Optimistic auth from cookies (see resolveSession). The authoritative checks are
- *    getSessionUser() (GET /auth/me) in Server Components, and the backend itself.
+ * Optimistic auth from cookies (see resolveSession). The authoritative checks are
+ * getSessionUser() (GET /auth/me) in Server Components, and the backend itself.
+ * Locale is not part of the URL: it is resolved from a cookie / Accept-Language (i18n/server).
  */
 export const proxy = async (request: NextRequest): Promise<NextResponse> => {
   const { pathname, search } = request.nextUrl;
-  const { locale, path } = splitLocale(pathname);
-  if (!locale) {
-    const url = request.nextUrl.clone();
-    url.pathname = `/${getPreferredLocale(request)}${pathname}`;
-    return NextResponse.redirect(url);
-  }
-
   const { isAuthenticated, setCookies } = await resolveSession(request);
+
   let response: NextResponse;
-  if (!isAuthenticated && isProtectedPath(path)) {
-    response = redirectTo(request, `/${locale}${LOGIN_PATH}`, `${pathname}${search}`);
-  } else if (isAuthenticated && path === LOGIN_PATH) {
-    response = redirectTo(request, `/${locale}${AFTER_LOGIN_PATH}`);
+  if (!isAuthenticated && isProtectedPath(pathname)) {
+    response = redirectTo(request, LOGIN_PATH, `${pathname}${search}`);
+  } else if (isAuthenticated && pathname === LOGIN_PATH) {
+    response = redirectTo(request, AFTER_LOGIN_PATH);
   } else {
     response = NextResponse.next({ request: { headers: request.headers } });
   }

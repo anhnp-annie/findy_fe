@@ -20,14 +20,14 @@ export const useLoginMutation = (redirectTo: string) => {
   });
 };
 
-export const useLogoutMutation = (locale: string) => {
+export const useLogoutMutation = () => {
   const router = useRouter();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: logout,
     onSettled: () => {
       queryClient.clear();
-      router.replace(`/${locale}${LOGIN_PATH}`);
+      router.replace(LOGIN_PATH);
       router.refresh();
     },
   });

@@ -26,6 +26,6 @@ describe('CreateProductForm', () => {
     await userEvent.type(screen.getByLabelText('Price'), '12');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await screen.findByRole('button', { name: 'Save' });
-    expect(mockPush).toHaveBeenCalledWith('/en/products/p-1');
+    expect(mockPush).toHaveBeenCalledWith('/products/p-1');
   });
 });

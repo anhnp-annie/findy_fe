@@ -10,7 +10,7 @@ const mockReplace = jest.fn();
 const mockRefresh = jest.fn();
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ replace: mockReplace, refresh: mockRefresh }),
-  useSearchParams: () => new URLSearchParams('next=/en/products/new'),
+  useSearchParams: () => new URLSearchParams('next=/products/new'),
 }));
 
 const user = { id: 'demo-user', name: 'Demo User', email: 'demo@example.com', roles: ['user'] };
@@ -40,7 +40,7 @@ describe('LoginForm', () => {
     );
     renderWithProviders(<LoginForm />);
     await fillAndSubmit('demo@example.com', 'password123');
-    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/en/products/new'));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/products/new'));
     expect(receivedBody).toEqual({ email: 'demo@example.com', password: 'password123' });
   });
 

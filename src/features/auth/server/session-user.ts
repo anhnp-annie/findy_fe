@@ -3,7 +3,6 @@ import { cache } from 'react';
 import { redirect, unstable_rethrow as rethrowNextError } from 'next/navigation';
 import 'server-only';
 
-import { getLocale } from '@/i18n/server';
 import { isApiError } from '@/lib';
 import { logger } from '@/lib/logger';
 import { serverApiClient } from '@/lib/server-api';
@@ -28,9 +27,9 @@ export const getSessionUser = cache(async (): Promise<IAuthUser | null> => {
   }
 });
 
-/** Server Components only (needs the [locale] root param for the redirect). */
+/** Server Components only: redirects to the login page when signed out. */
 export const requireUser = async (): Promise<IAuthUser> => {
   const user = await getSessionUser();
-  if (!user) redirect(`/${await getLocale()}${LOGIN_PATH}`);
+  if (!user) redirect(LOGIN_PATH);
   return user;
 };

@@ -20,9 +20,9 @@ const getAuthError = (error: unknown): TAuthError =>
 
 /** Reads ?next= via useSearchParams: render inside <Suspense>. */
 export const LoginForm = () => {
-  const { t, i18n } = useTranslation('common');
+  const { t } = useTranslation('common');
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get('next') ?? `/${i18n.language}${AFTER_LOGIN_PATH}`;
+  const redirectTo = searchParams.get('next') ?? AFTER_LOGIN_PATH;
   const { mutate, isPending, error } = useLoginMutation(redirectTo);
   const {
     register,

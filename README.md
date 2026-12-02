@@ -1,4 +1,4 @@
-# Next.js Boilerplate
+# Findy (frontend)
 
 Next.js 16 (App Router, Cache Components) · TypeScript strict · Tailwind CSS 4 + shadcn/ui · TanStack Query · Zustand · nuqs · react-hook-form + zod · i18next · Jest + RTL + MSW · Playwright.
 
@@ -27,10 +27,7 @@ npm run dev            # http://localhost:3000 → redirects to /<locale>
 
 ```
 src/
-  app/[locale]/                 # pages under the locale root layout
-    products/                   # list (server prefetch + client cache), [id] detail, new (form)
-    login/                      # public login page (Server Action)
-  app/global-not-found.tsx      # 404 for URLs that match no route
+  app/                          # routes (no locale segment): home, products (list, [id], new), login
   app/api/health/               # health check
   components/common/            # header, locale switcher
   components/ui/                # shadcn/ui primitives (npx shadcn@latest add <name>)
@@ -41,7 +38,7 @@ src/
   providers/                    # QueryClient + i18n + nuqs providers
   test-utils/                   # renderWithProviders, MSW server/handlers/fixtures
   env.ts                        # validated env vars (@t3-oss/env-nextjs + zod)
-  proxy.ts                      # locale redirect (formerly middleware.ts)
+  proxy.ts                      # optimistic auth redirects (formerly middleware.ts)
 e2e/                            # Playwright specs
 scripts/                        # check-i18n.mjs
 ```
@@ -77,10 +74,16 @@ Backend contract (`features/auth/config.ts`): `POST /auth/login`, `POST /auth/re
 
 Protect a page: add its path (without locale) to `PROTECTED_PATHS` and wrap its content in `<Suspense><AuthGuard>…</AuthGuard></Suspense>`.
 
+## i18n (no locale in the URL)
+
+URLs carry no `/vi` or `/en` prefix. The server resolves the locale per request: `NEXT_LOCALE` cookie → `Accept-Language` → default (`getLocale()` in `@/i18n/server`). The root layout stays static; `AppShell` reads the locale inside `<Suspense>` and mounts the providers.
+
+Switching language (`LocaleSwitcher` → `useLocale().changeLocale`) happens in place: the next locale's JSON is lazy-loaded, `i18n.changeLanguage()` re-renders Client Components, and the `LocaleSync` wrapper reacts to `languageChanged` by saving the cookie, updating `<html lang>` and calling `router.refresh()` so Server Components re-render in the new language.
+
 ## Not found
 
-- URL that matches no route → `src/app/global-not-found.tsx` (needed because the root layout is the dynamic `[locale]` segment; enabled by `experimental.globalNotFound`).
-- Resource missing inside a route → call `notFound()` → nearest `not-found.tsx` (`[locale]/not-found.tsx`, localized).
+- URL that matches no route → `src/app/not-found.tsx` (rendered inside the root layout, localized).
+- Resource missing inside a route → call `notFound()` → nearest `not-found.tsx`.
 
 ## UI components
 
@@ -89,15 +92,15 @@ shadcn/ui (`base-nova` style, Base UI primitives) lives in `src/components/ui/`.
 ## Adding a feature
 
 1. Copy the shape of `src/features/product/`.
-2. Add routes under `src/app/[locale]/<feature>/`.
+2. Add routes under `src/app/<feature>/` (no locale segment).
 3. Add a namespace to `LIST_NS_I18N` and a JSON file per locale in `src/i18n/locales/`, then run `npm run i18n:check`.
 4. Client fetchers go in `api.ts` (`apiClient`, browser → backend); Server Component reads go in `server/` (`serverApiClient`, forwards cookies).
 
 ## Docker
 
 ```bash
-docker build -t nextjs-boilerplate .
-docker run -p 3000:3000 -e API_URL=https://api.example.com -e NEXT_PUBLIC_API_URL=https://api.example.com nextjs-boilerplate
+docker build -t findy_fe .
+docker run -p 3000:3000 -e API_URL=https://api.example.com -e NEXT_PUBLIC_API_URL=https://api.example.com findy_fe
 ```
 
 The image uses `output: 'standalone'` (enabled by `BUILD_STANDALONE=true` in the Dockerfile) and exposes `/api/health` for health checks.

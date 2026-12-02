@@ -1,5 +1,5 @@
 /**
- * Auth contract with the backend (cookie-based JWT). Paths are WITHOUT the locale prefix.
+ * Auth contract with the backend (cookie-based JWT).
  * The backend sets both cookies (httpOnly) on a domain shared with this app.
  */
 export const ACCESS_TOKEN_COOKIE = 'access_token';

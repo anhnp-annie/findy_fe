@@ -28,6 +28,7 @@ const config: Config = {
 /** ESM-only packages that Jest (CommonJS) must transform. */
 const ESM_PACKAGES = [
   '@t3-oss',
+  '@formatjs',
   'nuqs',
   'rettime',
   'until-async',

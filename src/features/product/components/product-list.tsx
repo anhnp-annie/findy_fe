@@ -10,7 +10,7 @@ import { useProductUiStore } from '../store';
 import { ProductStatusBadge } from './product-status-badge';
 
 export const ProductList = () => {
-  const { t, i18n } = useTranslation(['product']);
+  const { t } = useTranslation(['product']);
   const { data, isFetching } = useProductsQuery();
   const [{ page }, setFilter] = useProductFilter();
   const viewMode = useProductUiStore((state) => state.viewMode);
@@ -39,10 +39,7 @@ export const ProductList = () => {
             <Card size="sm">
               <CardHeader>
                 <CardTitle>
-                  <Link
-                    className="hover:underline"
-                    href={`/${i18n.language}/products/${product.id}`}
-                  >
+                  <Link className="hover:underline" href={`/products/${product.id}`}>
                     {product.name}
                   </Link>
                 </CardTitle>

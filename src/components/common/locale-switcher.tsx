@@ -1,21 +1,26 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { Button } from '@/components/ui';
+import { LOCALES, useLocale } from '@/i18n';
 
-import { LOCALES } from '@/i18n';
-
-/** Swaps the first path segment. Reads usePathname, so render it inside <Suspense>. */
+/** Switches language in place (no URL change); LocaleSync persists it and refreshes the server UI. */
 export const LocaleSwitcher = () => {
-  const pathname = usePathname();
-  const [, , ...rest] = pathname.split('/');
+  const { locale, changeLocale, isChanging } = useLocale();
 
   return (
-    <div className="flex gap-2 text-sm">
-      {LOCALES.map((locale) => (
-        <Link key={locale} className="uppercase underline" href={`/${[locale, ...rest].join('/')}`}>
-          {locale}
-        </Link>
+    <div aria-label="Language" className="flex gap-1" role="group">
+      {LOCALES.map((option) => (
+        <Button
+          key={option}
+          aria-pressed={option === locale}
+          className="uppercase"
+          disabled={isChanging}
+          onClick={() => changeLocale(option)}
+          size="sm"
+          variant={option === locale ? 'secondary' : 'ghost'}
+        >
+          {option}
+        </Button>
       ))}
     </div>
   );

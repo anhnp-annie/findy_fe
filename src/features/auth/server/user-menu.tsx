@@ -10,14 +10,11 @@ import { getSessionUser } from './session-user';
 
 /** Reads the session: render inside <Suspense>. */
 export const UserMenu = async () => {
-  const [{ t, locale }, user] = await Promise.all([getTranslation('common'), getSessionUser()]);
+  const [{ t }, user] = await Promise.all([getTranslation('common'), getSessionUser()]);
 
   if (!user) {
     return (
-      <Link
-        className={buttonVariants({ size: 'sm', variant: 'outline' })}
-        href={`/${locale}${LOGIN_PATH}`}
-      >
+      <Link className={buttonVariants({ size: 'sm', variant: 'outline' })} href={LOGIN_PATH}>
         {t('nav.login')}
       </Link>
     );

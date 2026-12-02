@@ -22,9 +22,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = { title: 'Products' };
 
 /** Runtime data (searchParams) is read inside <Suspense> so the page shell stays static. */
-const ProductsData = async ({
-  searchParams,
-}: Pick<PageProps<'/[locale]/products'>, 'searchParams'>) => {
+const ProductsData = async ({ searchParams }: Pick<PageProps<'/products'>, 'searchParams'>) => {
   const filter = await loadProductSearchParams(searchParams);
   // dehydrate() stamps Date.now(): mark this subtree as request-time before calling it.
   await connection();
@@ -42,14 +40,14 @@ const ProductsData = async ({
   );
 };
 
-const ProductsPage = async ({ searchParams }: PageProps<'/[locale]/products'>) => {
-  const { t, locale } = await getTranslation('product');
+const ProductsPage = async ({ searchParams }: PageProps<'/products'>) => {
+  const { t } = await getTranslation('product');
 
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">{t('list.title')}</h1>
-        <Link className={buttonVariants()} href={`/${locale}/products/new`}>
+        <Link className={buttonVariants()} href="/products/new">
           {t('list.create')}
         </Link>
       </div>

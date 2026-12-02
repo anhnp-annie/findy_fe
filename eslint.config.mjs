@@ -36,6 +36,8 @@ const projectRules = {
     // React 19's ReactNode includes Promise, so this rule's autofix wrongly makes render callbacks async.
     '@typescript-eslint/promise-function-async': 'off',
     'react/jsx-fragments': ['error', 'syntax'],
+    // `const [value] = useState(() => init)` is the idiomatic way to keep a lazily-created instance.
+    'react/hook-use-state': 'off',
     'no-void': ['error', { allowAsStatement: true }],
     'import-x/prefer-default-export': 'off',
     'import-x/no-default-export': 'off',

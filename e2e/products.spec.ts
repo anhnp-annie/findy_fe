@@ -6,7 +6,7 @@ test.describe('products', () => {
   test.skip(!hasBackend, NEEDS_BACKEND);
 
   test('searches and paginates through the URL', async ({ page }) => {
-    await page.goto('/en/products');
+    await page.goto('/products');
     await expect(page.getByText('Page 1 of 3')).toBeVisible();
 
     await page.getByRole('button', { name: 'Next' }).click();
@@ -20,13 +20,13 @@ test.describe('products', () => {
   });
 
   test('restores filters from a shared URL', async ({ page }) => {
-    await page.goto('/en/products?q=product+1&page=1');
+    await page.goto('/products?q=product+1&page=1');
     await expect(page.getByRole('searchbox', { name: 'Search products' })).toHaveValue('product 1');
     await expect(page.getByRole('link', { name: 'Sample product 10' })).toBeVisible();
   });
 
   test('remembers the view mode after reload', async ({ page }) => {
-    await page.goto('/en/products');
+    await page.goto('/products');
     await page.getByRole('button', { name: 'List view' }).click();
     await expect(page.getByRole('button', { name: 'Grid view' })).toBeVisible();
 
@@ -37,7 +37,7 @@ test.describe('products', () => {
   test('creates a product and opens its detail page', async ({ page }) => {
     const name = `E2E product ${Date.now()}`;
     await loginAsTestUser(page);
-    await page.goto('/en/products/new');
+    await page.goto('/products/new');
 
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByText('At least 2 characters')).toBeVisible();
@@ -47,7 +47,7 @@ test.describe('products', () => {
     await page.getByLabel('Status').selectOption('active');
     await page.getByRole('button', { name: 'Save' }).click();
 
-    await expect(page).toHaveURL(/\/en\/products\/[\w-]+$/);
+    await expect(page).toHaveURL(/\/products\/[\w-]+$/);
     await expect(page.getByRole('heading', { name })).toBeVisible();
 
     await page.getByRole('link', { name: 'Back to list' }).click();
@@ -56,7 +56,7 @@ test.describe('products', () => {
   });
 
   test('shows not-found for an unknown product', async ({ page }) => {
-    await page.goto('/en/products/does-not-exist');
+    await page.goto('/products/does-not-exist');
     await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
   });
 });
