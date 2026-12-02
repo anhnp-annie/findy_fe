@@ -49,10 +49,6 @@ next-env.d.ts
 /.playwright-cli/
 /chrome-profile/
 
-# harness
+# claude / harness (local tooling, not part of the app)
+/.claude/
 /harness.db
-.claude/settings.local.json
-
-# claude runtime state
-.claude/state/
-.claude/sessions/
